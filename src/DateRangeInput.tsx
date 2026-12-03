@@ -10,6 +10,7 @@ import {
 import {
   Animated,
   Modal,
+  Pressable,
   StyleProp,
   StyleSheet,
   Text,
@@ -224,14 +225,15 @@ const DatePickerInput = ({
   }, [draft, onChange, animateOut, mode]);
 
   const handleClear = useCallback(() => {
+    // Clears the applied value but leaves the modal open so the user can immediately pick a new
+    // date/range, instead of having to reopen it after Clear closes it.
     const cleared: DatePickerValue =
       mode === "single"
         ? { date: undefined }
         : { startDate: undefined, endDate: undefined };
     setDraft(cleared);
     onChange?.(cleared);
-    animateOut(() => setVisible(false));
-  }, [onChange, animateOut, mode]);
+  }, [onChange, mode]);
 
   // --- Calendar change handlers (kept separate so each matches the picker's exact signature) ---
 
@@ -421,14 +423,17 @@ const DatePickerInput = ({
       </View>
 
       {/* -------- Modal -------- */}
-      <Modal transparent visible={visible} statusBarTranslucent>
-        <TouchableOpacity
+      <Modal
+        transparent
+        visible={visible}
+        statusBarTranslucent
+        onRequestClose={closeModal}
+      >
+        <Pressable
           style={[styles.overlay, { backgroundColor: colors.scrim }]}
-          activeOpacity={1}
           onPress={closeModal}
         >
           <Animated.View
-            onStartShouldSetResponder={() => true}
             style={[
               styles.modalCard,
               { backgroundColor: colors.surface },
@@ -438,64 +443,75 @@ const DatePickerInput = ({
               },
             ]}
           >
-            {/* Calendar */}
-            {mode === "single" ? (
-              <DateTimePicker
-                mode="single"
-                date={draft.date}
-                onChange={handleSingleChange}
-                minDate={minDate}
-                maxDate={maxDate}
-                showOutsideDays
-                locale={locale}
-                styles={calendarStyles}
-              />
-            ) : (
-              <DateTimePicker
-                mode="range"
-                startDate={draft.startDate}
-                endDate={draft.endDate}
-                onChange={handleRangeChange}
-                minDate={minDate}
-                maxDate={maxDate}
-                showOutsideDays
-                locale={locale}
-                styles={calendarStyles}
-              />
-            )}
+            {/* A no-op Pressable reliably absorbs taps here so they don't bubble to the overlay's
+                dismiss handler, without the responder-negotiation conflicts that manually claiming
+                onStartShouldSetResponder caused against the calendar's own day-cell touchables. */}
+            <Pressable onPress={() => undefined}>
+              {/* Calendar */}
+              {mode === "single" ? (
+                <DateTimePicker
+                  mode="single"
+                  date={draft.date}
+                  onChange={handleSingleChange}
+                  minDate={minDate}
+                  maxDate={maxDate}
+                  showOutsideDays
+                  locale={locale}
+                  styles={calendarStyles}
+                />
+              ) : (
+                <DateTimePicker
+                  mode="range"
+                  startDate={draft.startDate}
+                  endDate={draft.endDate}
+                  onChange={handleRangeChange}
+                  minDate={minDate}
+                  maxDate={maxDate}
+                  showOutsideDays
+                  locale={locale}
+                  styles={calendarStyles}
+                />
+              )}
 
-            {/* Action buttons */}
-            <View style={styles.actionsRow}>
-              <TouchableOpacity
-                style={[styles.btnOutline, { borderColor: colors.border }]}
-                onPress={handleClear}
-              >
-                <Text
-                  style={[
-                    styles.btnText,
-                    { color: colors.secondaryText, fontFamily: fonts.semibold },
-                  ]}
+              {/* Action buttons */}
+              <View style={styles.actionsRow}>
+                <TouchableOpacity
+                  style={[styles.btnOutline, { borderColor: colors.border }]}
+                  onPress={handleClear}
                 >
-                  {clearLabel}
-                </Text>
-              </TouchableOpacity>
+                  <Text
+                    style={[
+                      styles.btnText,
+                      {
+                        color: colors.secondaryText,
+                        fontFamily: fonts.semibold,
+                      },
+                    ]}
+                  >
+                    {clearLabel}
+                  </Text>
+                </TouchableOpacity>
 
-              <TouchableOpacity
-                style={[styles.btnPrimary, { backgroundColor: colors.primary }]}
-                onPress={handleApply}
-              >
-                <Text
+                <TouchableOpacity
                   style={[
-                    styles.btnText,
-                    { color: colors.white, fontFamily: fonts.semibold },
+                    styles.btnPrimary,
+                    { backgroundColor: colors.primary },
                   ]}
+                  onPress={handleApply}
                 >
-                  {applyLabel}
-                </Text>
-              </TouchableOpacity>
-            </View>
+                  <Text
+                    style={[
+                      styles.btnText,
+                      { color: colors.white, fontFamily: fonts.semibold },
+                    ]}
+                  >
+                    {applyLabel}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </Pressable>
           </Animated.View>
-        </TouchableOpacity>
+        </Pressable>
       </Modal>
     </>
   );
