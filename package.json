@@ -1,6 +1,6 @@
 {
   "name": "react-native-date-range-input",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A themeable React Native date-range picker input with a modal calendar (start/end selection, apply/clear actions).",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -20,6 +20,14 @@
     "expo"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/raeeznazar/datePickerPacakge.git"
+  },
+  "homepage": "https://github.com/raeeznazar/datePickerPacakge#readme",
+  "bugs": {
+    "url": "https://github.com/raeeznazar/datePickerPacakge/issues"
+  },
   "peerDependencies": {
     "dayjs": ">=1.11.0",
     "react": ">=18.0.0",
