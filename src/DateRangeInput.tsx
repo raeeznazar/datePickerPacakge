@@ -25,6 +25,7 @@ import type { DateType } from "react-native-ui-datepicker";
 import dayjs from "dayjs";
 
 import { mergeTheme, type DateRangeInputTheme } from "./theme";
+import "./fixHermesIntl";
 
 /** `'single'` shows one calendar and returns `value.date`; `'range'` returns `value.startDate`/`value.endDate`. */
 export type DatePickerMode = "single" | "range";
@@ -246,7 +247,9 @@ const DatePickerInput = ({
       setDraft((prev) => {
         const prevWasComplete = prev.startDate != null && prev.endDate != null;
         const sameStartAsBefore =
-          prevWasComplete && dayjs(startDate).isSame(prev.startDate, "day");
+          prevWasComplete &&
+          startDate != null &&
+          dayjs(startDate).isSame(prev.startDate, "day");
 
         if (sameStartAsBefore) {
           // The underlying picker only resets its anchor when a tap lands exactly on the
