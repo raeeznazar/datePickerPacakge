@@ -243,7 +243,23 @@ const DatePickerInput = ({
 
   const handleRangeChange = useCallback(
     ({ startDate, endDate }: { startDate: DateType; endDate: DateType }) => {
-      setDraft((prev) => ({ ...prev, startDate, endDate }));
+      setDraft((prev) => {
+        const prevWasComplete = prev.startDate != null && prev.endDate != null;
+        const sameStartAsBefore =
+          prevWasComplete && dayjs(startDate).isSame(prev.startDate, "day");
+
+        if (sameStartAsBefore) {
+          // The underlying picker only resets its anchor when a tap lands exactly on the
+          // existing start day — otherwise, once a range is already complete (including a
+          // same-day range from a double-tap), it just extends the old start outward forever
+          // instead of starting a new selection. Treat any other tap after a completed range as
+          // the start of a fresh range, anchored on the day that was actually just tapped (which
+          // the picker reports as `endDate` in this "extend" case).
+          return { ...prev, startDate: endDate, endDate: undefined };
+        }
+
+        return { ...prev, startDate, endDate };
+      });
     },
     [],
   );
